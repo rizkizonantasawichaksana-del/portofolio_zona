@@ -1,0 +1,206 @@
+{
+  "info": {
+    "_postman_id": "a9c1a492-74d6-4e8d-a924-5d275ca41b6f",
+    "name": "Portofolio Rizki - Latihan 5 sampai 7",
+    "description": "Contoh pengujian REST API portofolio publik, validasi pesan, dan CRUD admin Sanctum. Atur base_url bila server tidak berjalan di localhost:8000.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:8000" },
+    { "key": "token", "value": "" },
+    { "key": "project_id", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Public API",
+      "item": [
+        {
+          "name": "GET Profile",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{base_url}}/api/portfolio/profile"
+          }
+        },
+        {
+          "name": "GET Projects with skills",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{base_url}}/api/portfolio/projects"
+          }
+        },
+        {
+          "name": "GET Missing project (404)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{base_url}}/api/portfolio/projects/not-a-real-project"
+          }
+        },
+        {
+          "name": "POST Contact message",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sender_name\": \"Rina Sari\",\n  \"sender_email\": \"rina@example.com\",\n  \"subject\": \"Diskusi proyek\",\n  \"body\": \"Saya ingin berdiskusi tentang proyek portofolio.\"\n}"
+            },
+            "url": "{{base_url}}/api/portfolio/messages"
+          }
+        },
+        {
+          "name": "POST Invalid contact (422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sender_name\": \"\",\n  \"sender_email\": \"not-an-email\",\n  \"subject\": \"\",\n  \"body\": \"short\"\n}"
+            },
+            "url": "{{base_url}}/api/portfolio/messages"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin Sanctum",
+      "item": [
+        {
+          "name": "Login admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  pm.collectionVariables.set('token', pm.response.json().token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@demo.com\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": "{{base_url}}/api/login"
+          }
+        },
+        {
+          "name": "GET Admin projects",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "url": "{{base_url}}/api/admin/projects"
+          }
+        },
+        {
+          "name": "POST Create project",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('project_id', pm.response.json().id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Proyek uji Postman\",\n  \"category\": \"Web\",\n  \"year\": \"2026\",\n  \"published\": false\n}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "url": "{{base_url}}/api/admin/projects"
+          }
+        },
+        {
+          "name": "PUT Update project",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"summary\": \"Proyek diperbarui melalui Postman.\"\n}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "url": "{{base_url}}/api/admin/projects/{{project_id}}"
+          }
+        },
+        {
+          "name": "DELETE Soft-delete project",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "url": "{{base_url}}/api/admin/projects/{{project_id}}"
+          }
+        },
+        {
+          "name": "GET Project trash",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "url": "{{base_url}}/api/admin/projects/trash"
+          }
+        },
+        {
+          "name": "POST Logout",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+            },
+            "url": "{{base_url}}/api/logout"
+          }
+        }
+      ]
+    }
+  ]
+}
