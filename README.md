@@ -9,8 +9,8 @@
 > - Screenshot Postman/Thunder Client: belum tersedia
 
 Aplikasi portofolio Laravel dengan Blade, Vite, Tailwind CSS v4, MySQL, REST API,
-Fetch API, dan panel admin Sanctum. Latihan deployment Lat 8 tidak termasuk dalam
-cakupan pengerjaan ini.
+Fetch API, dan panel admin Sanctum. Konfigurasi deployment Lat 8 tersedia pada
+branch `Lat-8_Deployment`; hosting live dan domain publik belum dikonfigurasi.
 
 Layout memakai breakpoint bawaan Tailwind (`sm`, `md`, `lg`, `xl`) dan breakpoint
 khusus `tablet` (900px) / `mobile` (650px), tanpa media query manual untuk layout.
@@ -73,6 +73,20 @@ Document root web server harus menunjuk ke folder `public`.
   `public/hot` lama di hosting.
 - Pastikan versi PHP sesuai prasyarat, `storage` dan `bootstrap/cache` dapat ditulis,
   serta database sudah dikonfigurasi dan migration dijalankan.
+- Branch `Lat-8_Deployment` memakai `nixpacks.toml` untuk memasang PHP 8.3, dependensi
+  PHP/MySQL, Composer, dan Node.js, lalu menjalankan build Vite. Web server bawaan
+  Laravel mendengarkan port yang disediakan platform. Root dokumen harus tetap
+  `public/`; aturan `.htaccess` juga menolak permintaan berkas `.env`.
+- Pada environment hosting, isi `APP_KEY` dari instalasi yang aman, `APP_URL`,
+  kredensial database cloud (`DB_*`), `APP_ENV=production`, `APP_DEBUG=false`,
+  `LOG_CHANNEL=stderr`, dan `SESSION_SECURE_COOKIE=true`. Isi
+  `CORS_ALLOWED_ORIGINS` dengan origin HTTPS situs sendiri; bila tidak diatur,
+  konfigurasi memakai `APP_URL`. Jangan commit `.env` atau secret ke Git.
+- Jalankan `php artisan migrate --force` setelah database produksi terpasang.
+  Jangan menjalankan seeder demo di produksi; buat akun admin dengan
+  `php artisan admin:create`. Pada Railway, storage bersifat sementara kecuali
+  volume persisten disiapkan untuk upload publik. Deployment, migrasi live, dan
+  pemeriksaan URL `.env` harus diverifikasi setelah project dipasang pada hosting.
 
 ### Akun admin lokal/testing
 
@@ -241,5 +255,5 @@ database bernama `portofolio_web`, jadi URL dan nama database pada proyek ini be
 
 - Latihan 4B: screenshot terminal Tinker.
 - Latihan 5A/5B: screenshot Postman untuk respons GET/404 dan POST 422/201.
-- URL GitHub/branch dan status repository publik. Folder kerja ini belum memiliki
-  metadata Git, sehingga branch, commit, dan visibilitas remote tidak dapat diverifikasi.
+- Push branch modul dan verifikasi visibilitas repository GitHub. Branch modul saat
+  ini baru dibuat secara lokal dan belum dipush; URL branch publik belum tersedia.

@@ -4,6 +4,9 @@
     </IfModule>
 
     RewriteEngine On
+
+    # Never serve environment files, even if the application root is exposed.
+    RewriteRule ^\.env(?:\..*)?$ - [F,L,NC]
     
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .

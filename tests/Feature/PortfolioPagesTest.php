@@ -92,4 +92,30 @@ class PortfolioPagesTest extends TestCase
         $this->get('/admin/dashboard')
             ->assertRedirect('/admin/login');
     }
+
+    public function test_cors_preflight_only_allows_a_configured_origin(): void
+    {
+        $allowedOrigin = config('cors.allowed_origins')[0];
+
+        $allowedResponse = $this->call('OPTIONS', '/api/portfolio/projects', [], [], [], [
+            'HTTP_ORIGIN' => $allowedOrigin,
+            'HTTP_ACCESS_CONTROL_REQUEST_METHOD' => 'GET',
+        ]);
+
+        $allowedResponse->assertNoContent();
+        $this->assertSame(
+            $allowedOrigin,
+            $allowedResponse->headers->get('Access-Control-Allow-Origin'),
+        );
+
+        $deniedResponse = $this->call('OPTIONS', '/api/portfolio/projects', [], [], [], [
+            'HTTP_ORIGIN' => 'https://untrusted.example',
+            'HTTP_ACCESS_CONTROL_REQUEST_METHOD' => 'GET',
+        ]);
+
+        $this->assertNotSame(
+            'https://untrusted.example',
+            $deniedResponse->headers->get('Access-Control-Allow-Origin'),
+        );
+    }
 }
